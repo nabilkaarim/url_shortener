@@ -47,7 +47,7 @@ func (h *Handler) ShortenURL(w http.ResponseWriter, r *http.Request) {
 	}
 	
 	w.WriteHeader(http.StatusCreated)
-	w.Write([]byte("http://UAD.url/" + shortCode))
+	w.Write([]byte("http://localhost:8080/" + shortCode))
 }
 
 func (h *Handler) RedirectURL(w http.ResponseWriter, r *http.Request) {
