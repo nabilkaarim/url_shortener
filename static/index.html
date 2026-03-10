@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-md p-10 w-full max-w-md">
+        <h1 class="text-2xl font-bold mb-1">🔗 URL Shortener</h1>
+        <p class="text-gray-500 text-sm mb-6">Persingkat URL panjang menjadi lebih mudah dibagikan</p>
+
+        <label class="text-sm font-medium text-gray-700">
+            URL <span class="text-red-500">*</span>
+        </label>
+        <input
+            id="url"
+            type="text"
+            placeholder="https://example.com"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        />
+
+        <label class="text-sm font-medium text-gray-700">
+            Custom Alias <span class="text-gray-400 font-normal">(opsional)</span>
+        </label>
+        <input
+            id="alias"
+            type="text"
+            placeholder="contoh: google"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2 mt-1 mb-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400"
+        />
+
+        <button
+            onclick="shorten()"
+            class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-medium py-2 rounded-lg transition"
+        >
+            Shorten
+        </button>
+
+        <div id="result" class="hidden mt-4 p-4 bg-green-50 rounded-lg text-sm">
+            Short URL: <a id="shortLink" href="#" target="_blank" class="text-green-600 font-medium break-all"></a>
+            <button
+                onclick="copyLink()"
+                class="mt-2 w-full border border-green-500 text-green-600 hover:bg-green-100 font-medium py-1 rounded-lg transition text-sm"
+            >
+                📋 Copy
+            </button>
+        </div>
+        <div id="error" class="hidden mt-4 p-4 bg-red-50 text-red-600 rounded-lg text-sm"></div>
+    </div>
+
+    <script>
+        async function shorten() {
+            const url = document.getElementById('url').value.trim();
+            const alias = document.getElementById('alias').value.trim();
+
+            if (!url) {
+                document.getElementById('error').classList.remove('hidden');
+                document.getElementById('result').classList.add('hidden');
+                document.getElementById('error').textContent = 'URL wajib diisi!';
+                return;
+            }
+
+            const body = alias
+                ? `url=${encodeURIComponent(url)}&alias=${alias}`
+                : `url=${encodeURIComponent(url)}`;
+
+            const res = await fetch('/shorten', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: body
+            });
+
+            const text = await res.text();
+
+            if (res.ok) {
+                document.getElementById('result').classList.remove('hidden');
+                document.getElementById('error').classList.add('hidden');
+                document.getElementById('shortLink').href = text;
+                document.getElementById('shortLink').textContent = text;
+            } else {
+                document.getElementById('error').classList.remove('hidden');
+                document.getElementById('result').classList.add('hidden');
+                document.getElementById('error').textContent = text;
+            }
+        }
+
+        function copyLink() {
+            const link = document.getElementById('shortLink').textContent;
+            navigator.clipboard.writeText(link);
+            const btn = event.target;
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+    </script>
+</body>
+</html>
